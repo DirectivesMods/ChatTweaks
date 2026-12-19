@@ -118,6 +118,7 @@ public final class ChatHistoryStorage {
                         out.add(ChatHistoryEntry.message(component, count));
                     }
                 } catch (JsonParseException ignored) {
+                    // skip entries that are no longer valid components
                 }
                 *///?}
             }

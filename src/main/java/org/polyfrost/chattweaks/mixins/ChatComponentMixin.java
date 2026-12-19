@@ -1,6 +1,8 @@
 package org.polyfrost.chattweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -23,7 +25,10 @@ import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.polyfrost.chattweaks.util.Spacing;
 import org.polyfrost.chattweaks.util.TimestampWidths;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -54,10 +59,12 @@ public abstract class ChatComponentMixin {
     @Unique
     private static int chattweaks$widthValue = 0;
 
+    //? if > 1.8.9 {
     @Unique
     private static int chattweaks$styleRgb = -1;
     @Unique
     private static Style chattweaks$style = null;
+    //?}
 
     @Shadow
     @Final
@@ -73,9 +80,11 @@ public abstract class ChatComponentMixin {
 
     //? if >=26.1 {
 
-    @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
-        chattweaks$dropBlank(component, ci);
+    @WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V")
+    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, Operation<Void> original) {
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, signature, source, tag);
+        }
     }
 
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), argsOnly = true)
@@ -89,9 +98,11 @@ public abstract class ChatComponentMixin {
     }
 
     //?} elif > 1.8.9 {
-    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
-        chattweaks$dropBlank(component, ci);
+    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V")
+    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, Operation<Void> original) {
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, signature, tag);
+        }
     }
 
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
@@ -104,9 +115,11 @@ public abstract class ChatComponentMixin {
         CompactChat.settle(this.allMessages);
     }
     *///?} else {
-    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
-        chattweaks$dropBlank(component, ci);
+    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V")
+    private void chattweaks$onAddMessage(Component component, int id, Operation<Void> original) {
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, id);
+        }
     }
 
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), argsOnly = true)
@@ -134,8 +147,13 @@ public abstract class ChatComponentMixin {
         return ChatTweaks.config.modEnabled ? ChatTweaks.config.increaseChatHistoryLimit : original;
     }
 
+    // GuiMessage and its lines are records, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     @Unique
-    private void chattweaks$untrim(GuiMessage message, int index) {
+    //? if >=26.1 || =1.8.9 {
+    private void chattweaks$untrim(GuiMessage message) {
+    //?} else
+    //private void chattweaks$untrim(int index) {
         if (trimmedMessages.isEmpty()) {
             return;
         }
@@ -186,13 +204,8 @@ public abstract class ChatComponentMixin {
     }
 
     @Unique
-    private void chattweaks$dropBlank(Component component, CallbackInfo ci) {
-        if (!ChatTweaks.config.modEnabled || !ChatTweaks.config.removeBlankMessages) {
-            return;
-        }
-        if (ChatUtils.isBlank(component.getString())) {
-            ci.cancel();
-        }
+    private static boolean chattweaks$dropsBlank(Component component) {
+        return ChatTweaks.config.modEnabled && ChatTweaks.config.removeBlankMessages && ChatUtils.isBlank(component.getString());
     }
 
     @Unique
@@ -303,6 +316,8 @@ public abstract class ChatComponentMixin {
         *///?}
     }
 
+    // GuiMessage is a record, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     @Unique
     private Component chattweaks$applyCompact(Component component, @Nullable String key) {
         if (key == null) {
@@ -327,7 +342,8 @@ public abstract class ChatComponentMixin {
         }
 
         int count = CompactChat.count(key) + 1;
-        chattweaks$untrim(found, dropped);
+        //~ if >1.8.9 && <26.1 'untrim(found)' -> 'untrim(dropped)'
+        chattweaks$untrim(found);
 
         int rgb = ChatTweaks.config.compactChatColor.getRGB() & 0xFFFFFF;
         //? if > 1.8.9 {

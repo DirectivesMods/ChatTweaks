@@ -10,6 +10,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import org.polyfrost.chattweaks.ChatTweaks;
 
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
@@ -277,7 +278,7 @@ public final class ChatUtils {
 
         timeCacheSecond = second;
         timeCachePattern = pattern;
-        timeCache = LocalTime.now().format(formatter);
+        timeCache = LocalTime.now(ZoneId.systemDefault()).format(formatter);
         return timeCache;
     }
 

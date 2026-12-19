@@ -58,8 +58,8 @@ public final class CompactChat {
         return entry == null ? 1 : entry.count;
     }
 
-    public static Map<GuiMessage, Integer> counts() {
-        Map<GuiMessage, Integer> counts = new IdentityHashMap<>();
+    public static IdentityHashMap<GuiMessage, Integer> counts() {
+        IdentityHashMap<GuiMessage, Integer> counts = new IdentityHashMap<>();
         for (Tracked entry : INDEX.values()) {
             if (entry.message != null && entry.count > 1) {
                 counts.put(entry.message, entry.count);
@@ -74,6 +74,8 @@ public final class CompactChat {
         pendingCount = count;
     }
 
+    // the message vanilla just added counts only if it holds the very component this mod decorated
+    @SuppressWarnings("ReferenceEquality")
     public static void settle(List<GuiMessage> allMessages) {
         String key = pendingKey;
         Component content = pendingContent;
@@ -107,6 +109,8 @@ public final class CompactChat {
         pendingCount = 1;
     }
 
+    // GuiMessage is a record, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     public static int drop(List<GuiMessage> allMessages, GuiMessage message) {
         for (int i = 0; i < allMessages.size(); i++) {
             if (allMessages.get(i) == message) {

@@ -4,7 +4,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatCompat;
-import org.polyfrost.chattweaks.util.ChatInputAccess;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EditBox.class)
 public abstract class EditBoxMixin {
 
+    // Error Prone can't see that writes to a shadow field reach EditBox, which reads it
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int maxLength;
 
@@ -33,6 +34,8 @@ public abstract class EditBoxMixin {
         chattweaks$updateChatLimit(ChatUtils.isCommand(value));
     }
 
+    // only the chat screen's own input box gets the command limit
+    @SuppressWarnings("ReferenceEquality")
     @Unique
     private void chattweaks$updateChatLimit(boolean command) {
         if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || !ChatTweaks.config.bypassCommandLimit) {
@@ -41,7 +44,7 @@ public abstract class EditBoxMixin {
         if (!(ChatCompat.getScreen() instanceof ChatScreen screen)) {
             return;
         }
-        if (((ChatInputAccess) screen).chattweaks$getInput() != (Object) this) {
+        if (screen.input != (Object) this) {
             return;
         }
         this.maxLength = command ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;

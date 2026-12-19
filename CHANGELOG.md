@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated to OneConfig 1.12.1
+- Moved the build to the shared Polyfrost Gradle plugin and fixed the problems its code checks found
+- Now requires Fabric Loader 0.19.5 or newer (0.20.1 on Minecraft 26.4)
 
 ## [1.2.6] - 2026-12-09
 

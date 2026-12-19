@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 //? if >=26.1 {
@@ -41,13 +40,14 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
     private static final Set<GuiMessage> chattweaks$markers = Collections.newSetFromMap(new IdentityHashMap<>());
 
     @Unique
-    private static final Map<GuiMessage, Long> chattweaks$sessions = new IdentityHashMap<>();
+    private static final IdentityHashMap<GuiMessage, Long> chattweaks$sessions = new IdentityHashMap<>();
 
     @Shadow
     @Final
     private List<GuiMessage> allMessages;
 
     @Shadow
+    //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
     protected abstract void refreshTrimmedMessages();
 
     // vanilla empties the chat without the mod's say when it is off or told not to keep it
@@ -71,8 +71,8 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
     public List<ChatHistoryEntry> chattweaks$captureHistory() {
         List<ChatHistoryEntry> entries = new ArrayList<>(this.allMessages.size());
         Set<GuiMessage> markers = Collections.newSetFromMap(new IdentityHashMap<>());
-        Map<GuiMessage, Long> sessions = new IdentityHashMap<>();
-        Map<GuiMessage, Integer> counts = CompactChat.counts();
+        IdentityHashMap<GuiMessage, Long> sessions = new IdentityHashMap<>();
+        IdentityHashMap<GuiMessage, Integer> counts = CompactChat.counts();
 
         for (int i = this.allMessages.size() - 1; i >= 0; i--) {
             GuiMessage message = this.allMessages.get(i);
@@ -109,6 +109,7 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
         if (sessionTime > 0L) {
             chattweaks$startSession(sessionTime);
         }
+        //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
         this.refreshTrimmedMessages();
     }
 
@@ -118,8 +119,8 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
         int addedTime = ChatCompat.getGuiTicks() - chattweaks$RESTORED_AGE;
         List<GuiMessage> lines = new ArrayList<>(restored.size());
         Set<GuiMessage> markers = Collections.newSetFromMap(new IdentityHashMap<>());
-        Map<GuiMessage, Long> sessions = new IdentityHashMap<>();
-        Map<GuiMessage, Integer> counts = new IdentityHashMap<>();
+        IdentityHashMap<GuiMessage, Long> sessions = new IdentityHashMap<>();
+        IdentityHashMap<GuiMessage, Integer> counts = new IdentityHashMap<>();
         GuiMessage previous = null;
 
         for (ChatHistoryEntry entry : restored) {

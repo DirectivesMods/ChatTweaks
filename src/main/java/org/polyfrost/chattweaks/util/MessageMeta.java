@@ -1,7 +1,11 @@
 package org.polyfrost.chattweaks.util;
 
 public interface MessageMeta {
-    int chattweaks$getStampWidth();
+    default int chattweaks$getStampWidth() {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
-    void chattweaks$setStampWidth(int width);
+    default void chattweaks$setStampWidth(int width) {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 }
