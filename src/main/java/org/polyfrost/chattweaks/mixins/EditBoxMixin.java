@@ -26,19 +26,28 @@ public abstract class EditBoxMixin {
     @Inject(method = "insertText", at = @At("HEAD"))
     private void chattweaks$raiseLimitForInsert(String text, CallbackInfo ci) {
         String value = getValue();
+        //? if > 1.8.9 {
         chattweaks$updateChatLimit(ChatUtils.isCommand(value) || (value.isEmpty() && ChatUtils.isCommand(text)));
+        //?} else {
+        /*chattweaks$updateChatLimit();
+        this.maxLength = Math.max(this.maxLength, value.length());
+        *///?}
     }
 
     @Inject(method = "setValue", at = @At("HEAD"))
     private void chattweaks$raiseLimitForValue(String value, CallbackInfo ci) {
+        //~ if =1.8.9 'chattweaks$updateChatLimit(ChatUtils.isCommand(value))' -> 'chattweaks$updateChatLimit()'
         chattweaks$updateChatLimit(ChatUtils.isCommand(value));
     }
 
     // only the chat screen's own input box gets the command limit
     @SuppressWarnings("ReferenceEquality")
     @Unique
+    //? if > 1.8.9 {
     private void chattweaks$updateChatLimit(boolean command) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || !ChatTweaks.config.bypassCommandLimit) {
+    //?} else
+    //private void chattweaks$updateChatLimit() {
+        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled) {
             return;
         }
         if (!(ChatCompat.getScreen() instanceof ChatScreen screen)) {
@@ -47,6 +56,12 @@ public abstract class EditBoxMixin {
         if (screen.input != (Object) this) {
             return;
         }
-        this.maxLength = command ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
+        //? if = 1.8.9 {
+        /*this.maxLength = ChatUtils.chatLimit();
+        *///?} else {
+        if (ChatTweaks.config.bypassCommandLimit) {
+            this.maxLength = command ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
+        }
+        //?}
     }
 }

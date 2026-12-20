@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On 1.8.9, Extended Chat Length replaced Bypass Command Length Limit and raises the chat and command limit from 100 to 256 characters in singleplayer and on Hypixel
 - Updated to OneConfig 1.12.1
 - Moved the build to the shared Polyfrost Gradle plugin and fixed the problems its code checks found
 - Now requires Fabric Loader 0.19.5 or newer (0.20.1 on Minecraft 26.4)

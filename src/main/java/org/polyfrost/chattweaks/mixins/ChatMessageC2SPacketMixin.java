@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ChatMessageC2SPacket.class)
 public class ChatMessageC2SPacketMixin {
     @ModifyExpressionValue(method = "<init>(Ljava/lang/String;)V", at = @At(value = "CONSTANT", args = "intValue=100"))
-    private int chattweaks$keepLongCommands(int original, String message) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || !ChatTweaks.config.bypassCommandLimit || !ChatUtils.isCommand(message)) {
+    private int chattweaks$extendChatLength(int original) {
+        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled) {
             return original;
         }
-        return ChatUtils.COMMAND_LIMIT;
+        return ChatUtils.chatLimit();
     }
 }
 *///?}
